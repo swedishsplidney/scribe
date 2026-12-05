@@ -8,6 +8,7 @@
 #include <SDL3/SDL_events.h>
 
 #include "scribe/draw_list.hpp"
+#include "scribe/ui_input.hpp"
 
 namespace scribe {
 
@@ -54,6 +55,12 @@ namespace scribe {
             return (it != m_fonts.end()) ? it->second : m_defaultFont;
         }
 
+        UIManager(const UIManager&) = delete;
+        UIManager& operator=(const UIManager&) = delete;
+
+        UIElement* hitTest(glm::vec2 p) const;
+        const UIInputState& getInputState() const { return m_input; }
+
     private:
         std::shared_ptr<UIElement> m_rootElement;
         glm::vec2 m_screenSize{0.0f, 0.0f};
@@ -65,6 +72,9 @@ namespace scribe {
 
         std::unordered_map<std::string, std::shared_ptr<FontLoader>> m_fonts;
         std::shared_ptr<FontLoader> m_defaultFont;
+
+        void updateHover();
+        UIInputState m_input;
     };
 
 }

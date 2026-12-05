@@ -38,4 +38,12 @@ namespace scribe {
         generateGeometry(dl.vertices(), dl.indices());
     }
 
+    UIInputState* UIElement::inputState() const {
+        if (m_inputState) return m_inputState;
+        if (auto p = m_parent.lock()) return p->inputState();
+        return nullptr;
+    }
+    bool UIElement::isHovered() const  { auto* s = inputState(); return s && s->hovered == this; }
+    bool UIElement::isCaptured() const { auto* s = inputState(); return s && s->captured == this; }
+
 }

@@ -4,6 +4,34 @@
 
 namespace scribe {
 
+    namespace {
+
+        void collectOverlays(UIElement* e, std::vector<UIElement*>& out) {
+            if (!e || !e->isVisible()) return;
+            if (e->isOverlay()) { out.push_back(e); return; }
+            for (const auto& c : e->getChildren()) collectOverlays(c.get(), out);
+        }
+
+        UIElement* hitNode(UIElement* e, glm::vec2 p, const Rect& clip, bool skipOverlays) {
+            if (!e || !e->isVisible()) return nullptr;
+            if (skipOverlays && e->isOverlay()) return nullptr;
+
+            const Rect self{e->getAbsolutePosition(), e->getSize()};
+            const Rect childClip = e->clipsChildren() ? intersect(clip, self) : clip;
+
+            if (childClip.contains(p)) {
+                const auto& kids = e->getChildren();
+                for (auto it = kids.rbegin(); it != kids.rend(); ++it) {
+                    if (UIElement* hit = hitNode(it->get(), p, childClip, skipOverlays)) return hit;
+                }
+            }
+
+            if (e->isHitTestable() && clip.contains(p) && self.contains(p)) return e;
+            return nullptr;
+        }
+
+    }
+
     UIManager::UIManager() = default;
 
     void UIManager::init(float screenWidth, float screenHeight) {
@@ -36,9 +64,67 @@ namespace scribe {
         }
     }
 
+    // input routing
+
+    UIElement* UIManager::hitTest(glm::vec2 p) const {
+        if (!m_rootElement) return nullptr;
+        const Rect screen{glm::vec2(0.0f), m_screenSize};
+
+        std::vector<UIElement*> overlays;
+        collectOverlays(m_rootElement.get(), overlays);
+        for (auto it = overlays.rbegin(); it != overlays.rend(); ++it) {
+            if (UIElement* hit = hitNode(*it, p, screen, false)) return hit;
+        }
+        return hitNode(m_rootElement.get(), p, screen, true);
+    }
+
+    void UIManager::updateHover() {
+        UIElement* h = hitTest(m_input.mouse);
+        if (h != m_input.hovered) {
+            m_input.hovered = h;
+            markDirty();
+        }
+    }
+
     void UIManager::onEvent(const SDL_Event& event) {
-        if (m_rootElement) {
-            m_rootElement->onEvent(event);
+        if (!m_rootElement) return;
+
+        const bool leftUp = event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT;
+
+        switch (event.type) {
+            case SDL_EVENT_MOUSE_MOTION:
+                m_input.mouse = glm::vec2(event.motion.x, event.motion.y);
+                updateHover();
+                break;
+
+            case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                m_input.mouse = glm::vec2(event.button.x, event.button.y);
+                updateHover();
+                if (event.button.button == SDL_BUTTON_LEFT && m_input.hovered != m_input.captured) {
+                    m_input.captured = m_input.hovered;
+                    markDirty();
+                }
+                break;
+
+            case SDL_EVENT_MOUSE_BUTTON_UP:
+                m_input.mouse = glm::vec2(event.button.x, event.button.y);
+                updateHover();
+                break;
+
+            case SDL_EVENT_WINDOW_MOUSE_LEAVE:
+                m_input.mouse = glm::vec2(-1.0f);
+                updateHover();
+                break;
+
+            default:
+                break;
+        }
+
+        m_rootElement->onEvent(event);
+
+        if (leftUp && m_input.captured) {
+            m_input.captured = nullptr;
+            markDirty();
         }
     }
 
@@ -49,8 +135,11 @@ namespace scribe {
             m_rootElement->setDirtyCallback([this]() {
                 markDirty();
             });
+            m_rootElement->setInputState(&m_input);
         }
 
+        m_input.hovered = nullptr;
+        m_input.captured = nullptr;
         markDirty();
     }
 

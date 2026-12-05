@@ -9,6 +9,7 @@
 #include <functional>
 #include <SDL3/SDL_events.h>
 #include "scribe/ui_vertex.hpp"
+#include "scribe/ui_input.hpp"
 
 namespace scribe {
     class DrawList;
@@ -62,6 +63,14 @@ namespace scribe {
         bool clipsChildren() const { return m_clipChildren; }
         void setClipChildren(bool c) { if (m_clipChildren == c) return; m_clipChildren = c; markDirty(); }
 
+        // input routing
+        bool isHitTestable() const { return m_hitTestable || m_drawsBackground; }
+        void setHitTestable(bool h) { m_hitTestable = h; }
+        bool isHovered() const;
+        bool isCaptured() const;
+        void setInputState(UIInputState* s) { m_inputState = s; }
+        UIInputState* inputState() const;
+
     protected:
         std::string m_name;
         glm::vec2 m_position;
@@ -76,6 +85,9 @@ namespace scribe {
         float m_cornerRadius{0.0f}; bool m_overlay{false}; std::function<void()> m_onDirty;
 
         bool m_clipChildren{false};
+
+        bool m_hitTestable{false};
+        UIInputState* m_inputState{nullptr};
     };
 
 }

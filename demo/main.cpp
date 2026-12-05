@@ -361,6 +361,15 @@ int main(int argc, char** argv) {
     overflow->setCornerRadius(5.0f);
     clipBox->addChild(overflow);
 
+    auto top = std::make_shared<scribe::UIButton>(
+    "Top", glm::vec2(110, 30), glm::vec2(100, 30), "Top",
+    [] { std::printf("[demo] TOP button clicked\n"); });
+    top->setDrawsBackground(true);
+    top->setColor(scribe::theme::selection);
+    top->setCornerRadius(5.0f);
+    top->setFontLoader(font);
+    panel->addChild(top);
+
     // main loop
     bool running = true;
     bool needsResize = false;

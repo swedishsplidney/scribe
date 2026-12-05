@@ -19,7 +19,8 @@ add_library(scribe STATIC
     src/ui_scrollable_container.cpp
     external/stb/stb_truetype.cpp
     src/draw_list.cpp
-        include/scribe/draw_list.hpp)
+        include/scribe/draw_list.hpp
+        include/scribe/ui_input.hpp)
 add_library(scribe::scribe ALIAS scribe)
 
 option(SCRIBE_BUILD_VULKAN "build vulkan backend" ${PROJECT_IS_TOP_LEVEL})
