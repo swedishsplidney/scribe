@@ -20,7 +20,17 @@ add_library(scribe STATIC
     external/stb/stb_truetype.cpp)
 add_library(scribe::scribe ALIAS scribe)
 
+option(SCRIBE_BUILD_VULKAN "build vulkan backend" ${PROJECT_IS_TOP_LEVEL})
+option(SCRIBE_BUILD_DEMO   "build the demo"       ${PROJECT_IS_TOP_LEVEL})
+
 target_include_directories(scribe PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/external/stb>)
 target_link_libraries(scribe PUBLIC glm::glm SDL3::SDL3)
+
+if(SCRIBE_BUILD_VULKAN)
+    add_subdirectory(backends/vulkan)
+    if(SCRIBE_BUILD_DEMO)
+        add_subdirectory(demo)
+    endif()
+endif()
