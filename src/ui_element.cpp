@@ -1,8 +1,8 @@
-#include "ui/ui_element.hpp"
-#include "ui/ui_draw.hpp"
+#include "scribe/ui_element.hpp"
+#include "scribe/ui_draw.hpp"
 #include <SDL3/SDL_events.h>
 
-namespace slate {
+namespace scribe {
     
     UIElement::UIElement(const std::string& name, glm::vec2 position, glm::vec2 size)
         : m_name(name), m_position(position), m_size(size) {}

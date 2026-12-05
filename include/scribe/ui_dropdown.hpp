@@ -1,12 +1,12 @@
 #pragma once
 
-#include "ui/ui_element.hpp"
-#include "resources/font_loader.hpp"
+#include "scribe/ui_element.hpp"
+#include "scribe/font_loader.hpp"
 #include <functional>
 #include <string>
 #include <memory>
 
-namespace slate {
+namespace scribe {
 
     class UIDropdown : public UIElement {
     public:

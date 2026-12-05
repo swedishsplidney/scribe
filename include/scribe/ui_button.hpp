@@ -1,11 +1,11 @@
 #pragma once
 
-#include "ui/ui_element.hpp"
-#include "resources/font_loader.hpp"
+#include "scribe/ui_element.hpp"
+#include "scribe/font_loader.hpp"
 #include <functional>
 #include <string>
 
-namespace slate {
+namespace scribe {
 
     class UIButton : public UIElement {
     public:

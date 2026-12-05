@@ -1,10 +1,10 @@
 #pragma once
 
-#include "ui_element.hpp"
+#include "scribe/ui_element.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
 
-namespace slate {
+namespace scribe {
 
     class UIManager;
 

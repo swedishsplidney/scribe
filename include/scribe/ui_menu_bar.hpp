@@ -1,13 +1,13 @@
 #pragma once
 
-#include "ui/ui_element.hpp"
-#include "resources/font_loader.hpp"
+#include "scribe/ui_element.hpp"
+#include "scribe/font_loader.hpp"
 #include <string>
 #include <vector>
 #include <functional>
 #include <memory>
 
-namespace slate {
+namespace scribe {
     
     class UIManager;
 

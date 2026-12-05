@@ -1,11 +1,11 @@
 #pragma once
 
-#include "ui/ui_vertex.hpp"
+#include "scribe/ui_vertex.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec4.hpp>
 #include <vector>
 
-namespace slate {
+namespace scribe {
 
     inline void pushQuadColors(std::vector<UIVertex>& v, std::vector<UIIndex>& idx,
                                glm::vec2 pos, glm::vec2 size,

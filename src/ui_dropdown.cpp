@@ -1,7 +1,7 @@
-#include "ui_dropdown.hpp"
+#include "scribe/ui_dropdown.hpp"
 #include <iostream>
 
-namespace slate {
+namespace scribe {
 
     UIDropdown::UIDropdown(const std::string& name, glm::vec2 position, glm::vec2 size, const std::string& title, bool defualtExpanded)
         : UIElement(name, position, size), m_title(title), m_isExpanded(defualtExpanded) {

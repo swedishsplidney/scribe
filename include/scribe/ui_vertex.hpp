@@ -5,7 +5,7 @@
 
 using UIIndex = uint16_t;
 
-namespace slate {
+namespace scribe {
 
     struct UIVertex {
         glm::vec2 pos;

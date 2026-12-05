@@ -2,7 +2,7 @@
 
 #include <glm/vec4.hpp>
 
-namespace slate::theme {
+namespace scribe::theme {
 
     // surfaces
     inline const glm::vec4 panel     {0.004f, 0.0045f, 0.0055f, 1.0f};

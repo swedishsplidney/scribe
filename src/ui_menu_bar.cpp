@@ -1,8 +1,8 @@
-#include "ui_menu_bar.hpp"
-#include "ui_manager.hpp"
+#include "scribe/ui_menu_bar.hpp"
+#include "scribe/ui_manager.hpp"
 #include <iostream>
 
-namespace slate {
+namespace scribe {
 
     UIMenuBar::UIMenuBar(const std::string& name, glm::vec2 position, glm::vec2 size)
         : UIElement(name, position, size) {

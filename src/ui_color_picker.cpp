@@ -1,4 +1,4 @@
-#include "ui_color_picker.hpp"
+#include "scribe/ui_color_picker.hpp"
 #include <cctype>
 #include <cstdio>
 #include <SDL3/SDL.h>
@@ -7,7 +7,7 @@
 #include <sstream>
 #include <cmath>
 
-namespace slate {
+namespace scribe {
 
     UIColorPicker::UIColorPicker(const std::string& name, glm::vec2 position, glm::vec2 size)
         : UIElement(name, position, size) {

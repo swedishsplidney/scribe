@@ -6,9 +6,9 @@
 #include <glm/vec2.hpp>
 #include <glm/vec4.hpp>
 #include "stb_truetype.h"
-#include "ui/ui_vertex.hpp"
+#include "scribe/ui_vertex.hpp"
 
-namespace slate {
+namespace scribe {
 
     struct CharacterInfo {
         glm::vec2 uvMin;

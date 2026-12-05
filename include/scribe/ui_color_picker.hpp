@@ -1,12 +1,12 @@
 #pragma once
-#include "ui/ui_element.hpp"
-#include "ui/ui_input_box.hpp"
-#include "resources/font_loader.hpp"
+#include "scribe/ui_element.hpp"
+#include "scribe/ui_input_box.hpp"
+#include "scribe/font_loader.hpp"
 #include <functional>
 #include <memory>
 #include <glm/glm.hpp>
 
-namespace slate {
+namespace scribe {
     class UIColorPicker : public UIElement {
     public:
         UIColorPicker(const std::string& name, glm::vec2 position, glm::vec2 size);

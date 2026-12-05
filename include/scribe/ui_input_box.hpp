@@ -1,13 +1,13 @@
 #pragma once
 
-#include "ui/ui_element.hpp"
-#include "resources/font_loader.hpp"
+#include "scribe/ui_element.hpp"
+#include "scribe/font_loader.hpp"
 #include <SDL3/SDL.h>
 #include <functional>
 #include <memory>
 #include <string>
 
-namespace slate {
+namespace scribe {
     
     class UIInputBox : public UIElement {
     public:

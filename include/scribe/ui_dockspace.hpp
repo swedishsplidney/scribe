@@ -1,9 +1,9 @@
 #pragma once
 
-#include "ui/ui_element.hpp"
+#include "scribe/ui_element.hpp"
 #include <unordered_map>
 
-namespace slate {
+namespace scribe {
 
     enum class DockSlot {
         None,

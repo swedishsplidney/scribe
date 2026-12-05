@@ -1,8 +1,8 @@
-#include "font_loader.hpp"
+#include "scribe/font_loader.hpp"
 #include <fstream>
 #include <iostream>
 
-namespace slate {
+namespace scribe {
 
     bool FontLoader::loadFont(const std::string& fontPath, float pixelHeight, int atlasWidth, int atlasHeight) {
         m_atlasWidth = atlasWidth;

@@ -1,9 +1,9 @@
-#include "ui_scrollable_container.hpp"
+#include "scribe/ui_scrollable_container.hpp"
 #include <algorithm>
 #include <iostream>
-#include "ui/ui_manager.hpp"
+#include "scribe/ui_manager.hpp"
 
-namespace slate {
+namespace scribe {
 
     UIScrollableContainer::UIScrollableContainer(const std::string& name, glm::vec2 position, glm::vec2 size)
         : UIElement(name, position, size) {

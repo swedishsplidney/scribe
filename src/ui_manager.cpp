@@ -1,8 +1,8 @@
-#include "ui/ui_manager.hpp"
+#include "scribe/ui_manager.hpp"
 #include <functional>
 #include <iostream>
 
-namespace slate {
+namespace scribe {
 
     UIManager::UIManager() = default;
 

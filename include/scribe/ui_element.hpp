@@ -8,9 +8,9 @@
 #include <cstdint>
 #include <functional>
 #include <SDL3/SDL_events.h>
-#include "ui/ui_vertex.hpp"
+#include "scribe/ui_vertex.hpp"
 
-namespace slate {
+namespace scribe {
 
     class UIElement : public std::enable_shared_from_this<UIElement> {
     public:

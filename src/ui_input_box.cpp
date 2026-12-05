@@ -1,13 +1,13 @@
-#include "ui_input_box.hpp"
-#include "ui/ui_draw.hpp"
-#include "ui/ui_theme.hpp"
+#include "scribe/ui_input_box.hpp"
+#include "scribe/ui_draw.hpp"
+#include "scribe/ui_theme.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 
-namespace slate {
+namespace scribe {
 
     namespace {
         constexpr float kPadX = 6.0f;
