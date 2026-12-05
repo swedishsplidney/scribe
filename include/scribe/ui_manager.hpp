@@ -7,6 +7,8 @@
 #include <vector>
 #include <SDL3/SDL_events.h>
 
+#include "scribe/draw_list.hpp"
+
 namespace scribe {
 
     class UIManager {
@@ -29,8 +31,9 @@ namespace scribe {
         bool isDirty() const { return m_isDirty; }
         void markDirty() { m_isDirty = true; }
 
-        const std::vector<UIVertex>& getVertexBuffer() const { return m_vertices; }
-        const std::vector<UIIndex>& getIndexBuffer() const { return m_indices; }
+        const DrawList& getDrawList() const { return m_drawList; }
+        const std::vector<UIVertex>& getVertexBuffer() const { return m_drawList.vertices(); }
+        const std::vector<UIIndex>&  getIndexBuffer()  const { return m_drawList.indices(); }
 
         void rebuildGeometry();
 
@@ -56,8 +59,7 @@ namespace scribe {
         glm::vec2 m_screenSize{0.0f, 0.0f};
 
         bool m_isDirty{true};
-        std::vector<UIVertex> m_vertices;
-        std::vector<UIIndex> m_indices;
+        DrawList m_drawList;
 
         FontLoader m_fontLoader;
 

@@ -17,6 +17,7 @@ namespace scribe {
             )
         );
     }
+
     void UIManager::setScreenSize(float width, float height) {
         if (m_screenSize.x == width && m_screenSize.y == height) return;
 
@@ -55,22 +56,32 @@ namespace scribe {
 
     void UIManager::rebuildGeometry() {
         if (!m_isDirty || !m_rootElement) return;
-        m_vertices.clear(); m_indices.clear();
 
+        m_drawList.clear(Rect{glm::vec2(0.0f), m_screenSize});
+
+        // overlays
         std::vector<std::shared_ptr<UIElement>> overlays;
+
         std::function<void(const std::shared_ptr<UIElement>&)> draw =
             [&](const std::shared_ptr<UIElement>& e) {
                 if (!e || !e->isVisible()) return;
                 if (e->isOverlay()) { overlays.push_back(e); return; }
-                e->generateGeometry(m_vertices, m_indices);
+
+                e->draw(m_drawList);
+
+                const bool clip = e->clipsChildren();
+                if (clip) m_drawList.pushClip(Rect{e->getAbsolutePosition(), e->getSize()});
                 for (const auto& c : e->getChildren()) draw(c);
+                if (clip) m_drawList.popClip();
         };
 
         draw(m_rootElement);
         for (size_t i = 0; i < overlays.size(); ++i) {
-            overlays[i]->generateGeometry(m_vertices, m_indices);
+            overlays[i]->draw(m_drawList);
             for (const auto& c : overlays[i]->getChildren()) draw(c);
         }
+
+        m_drawList.finish();
         m_isDirty = false;
     }
 

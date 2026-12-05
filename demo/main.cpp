@@ -341,13 +341,25 @@ int main(int argc, char** argv) {
     [pill, on = false]() mutable {
         on = !on;
         pill->setColor(on ? scribe::theme::accent : scribe::theme::selection);
-        pill->markDirty();
     });
     button->setDrawsBackground(true);
     button->setColor(scribe::theme::accent);
     button->setCornerRadius(5.0f);
     button->setFontLoader(font);
     panel->addChild(button);
+
+    auto clipBox = std::make_shared<scribe::UIElement>("ClipBox", glm::vec2(20, 160), glm::vec2(320, 40));
+    clipBox->setDrawsBackground(true);
+    clipBox->setColor(scribe::theme::field);
+    clipBox->setCornerRadius(5.0f);
+    clipBox->setClipChildren(true);
+    panel->addChild(clipBox);
+
+    auto overflow = std::make_shared<scribe::UIElement>("Overflow", glm::vec2(10, 10), glm::vec2(500, 20));
+    overflow->setDrawsBackground(true);
+    overflow->setColor(scribe::theme::accent);
+    overflow->setCornerRadius(5.0f);
+    clipBox->addChild(overflow);
 
     // main loop
     bool running = true;
@@ -416,7 +428,7 @@ int main(int argc, char** argv) {
         ri.pColorAttachments = &color;
 
         vkCmdBeginRendering(f.cmd, &ri);
-        uiRenderer.record(f.cmd, frameIdx, ui.getVertexBuffer(), ui.getIndexBuffer(), g.extent);
+        uiRenderer.record(f.cmd, frameIdx, ui.getDrawList(), g.extent);
         vkCmdEndRendering(f.cmd);
 
         transition(f.cmd, g.images[imgIdx],

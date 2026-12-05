@@ -1,6 +1,7 @@
 #include "scribe_vulkan.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstring>
 #include <fstream>
@@ -265,7 +266,7 @@ namespace scribe::vk {
         pli.pPushConstantRanges = &pcr;
         VK_TRY(vkCreatePipelineLayout(m_dev, &pli, nullptr, &m_pipelineLayout));
 
-        // dynamic rednering
+        // dynamic rendering
         VkPipelineRenderingCreateInfo rendering{VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO};
         rendering.colorAttachmentCount = 1;
         rendering.pColorAttachmentFormats = &colorFormat;
@@ -396,12 +397,12 @@ namespace scribe::vk {
         return true;
     }
 
-    // per frame
+    // per-frame
 
     void UIRenderer::record(VkCommandBuffer cmd, uint32_t frameIndex,
-                            const std::vector<UIVertex>& vertices,
-                            const std::vector<UIIndex>& indices,
-                            VkExtent2D extent) {
+                            const DrawList& drawList, VkExtent2D extent) {
+        const std::vector<UIVertex>& vertices = drawList.vertices();
+        const std::vector<UIIndex>& indices = drawList.indices();
         if (!m_pipeline || !m_atlasView || vertices.empty() || indices.empty()) return;
 
         FrameBuffers& fb = m_frames[frameIndex % m_frames.size()];
@@ -414,7 +415,7 @@ namespace scribe::vk {
                           << iCount << " indices), dropping the rest" << std::endl;
                 m_warnedOverflow = true;
             }
-            // cut on whole-quad border
+            // cut on whole-quad boundariy
             vCount = std::min(vCount, m_maxVertices);
             iCount = std::min(iCount, m_maxIndices) / 6 * 6;
         }
@@ -426,9 +427,7 @@ namespace scribe::vk {
 
         VkViewport viewport{0.0f, 0.0f, static_cast<float>(extent.width),
                             static_cast<float>(extent.height), 0.0f, 1.0f};
-        VkRect2D scissor{{0, 0}, extent};
         vkCmdSetViewport(cmd, 0, 1, &viewport);
-        vkCmdSetScissor(cmd, 0, 1, &scissor);
 
         const float screen[2] = {static_cast<float>(extent.width), static_cast<float>(extent.height)};
         vkCmdPushConstants(cmd, m_pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(screen), screen);
@@ -439,7 +438,25 @@ namespace scribe::vk {
         const VkDeviceSize offset = 0;
         vkCmdBindVertexBuffers(cmd, 0, 1, &fb.vertex.buffer, &offset);
         vkCmdBindIndexBuffer(cmd, fb.index.buffer, 0, VK_INDEX_TYPE_UINT32);
-        vkCmdDrawIndexed(cmd, iCount, 1, 0, 0, 0);
+
+        const int32_t W = static_cast<int32_t>(extent.width);
+        const int32_t H = static_cast<int32_t>(extent.height);
+
+        for (const DrawCmd& c : drawList.commands()) {
+            if (c.indexOffset >= iCount) break;
+            const uint32_t count = std::min(c.indexCount, iCount - c.indexOffset);
+
+            // clip rect
+            const int32_t x0 = std::clamp(static_cast<int32_t>(std::floor(c.clip.pos.x)), 0, W);
+            const int32_t y0 = std::clamp(static_cast<int32_t>(std::floor(c.clip.pos.y)), 0, H);
+            const int32_t x1 = std::clamp(static_cast<int32_t>(std::ceil(c.clip.max().x)), 0, W);
+            const int32_t y1 = std::clamp(static_cast<int32_t>(std::ceil(c.clip.max().y)), 0, H);
+            if (x1 <= x0 || y1 <= y0) continue;
+
+            VkRect2D scissor{{x0, y0}, {static_cast<uint32_t>(x1 - x0), static_cast<uint32_t>(y1 - y0)}};
+            vkCmdSetScissor(cmd, 0, 1, &scissor);
+            vkCmdDrawIndexed(cmd, count, 1, c.indexOffset, 0, 0);
+        }
     }
 
     // teardown

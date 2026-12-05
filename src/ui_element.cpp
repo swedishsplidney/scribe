@@ -2,6 +2,8 @@
 #include "scribe/ui_draw.hpp"
 #include <SDL3/SDL_events.h>
 
+#include "scribe/draw_list.hpp"
+
 namespace scribe {
     
     UIElement::UIElement(const std::string& name, glm::vec2 position, glm::vec2 size)
@@ -30,6 +32,10 @@ namespace scribe {
     void UIElement::generateGeometry(std::vector<UIVertex>& v, std::vector<UIIndex>& i) {
         if (!m_visible || !m_drawsBackground) return;
         pushQuad(v, i, getAbsolutePosition(), m_size, m_color, m_cornerRadius);
+    }
+
+    void UIElement::draw(DrawList& dl) {
+        generateGeometry(dl.vertices(), dl.indices());
     }
 
 }

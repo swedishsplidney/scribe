@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "scribe/draw_list.hpp"
 #include "scribe/font_loader.hpp"
 #include "scribe/ui_vertex.hpp"
 
@@ -40,9 +41,7 @@ namespace scribe::vk {
         bool uploadFontAtlas(const FontLoader& font);
 
         void record(VkCommandBuffer cmd, uint32_t frameIndex,
-                    const std::vector<UIVertex>& vertices,
-                    const std::vector<UIIndex>& indices,
-                    VkExtent2D extent);
+                    const DrawList& drawList, VkExtent2D extent);
 
     private:
         struct Buffer {

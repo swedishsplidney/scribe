@@ -11,6 +11,7 @@
 #include "scribe/ui_vertex.hpp"
 
 namespace scribe {
+    class DrawList;
 
     class UIElement : public std::enable_shared_from_this<UIElement> {
     public:
@@ -33,19 +34,19 @@ namespace scribe {
         glm::vec2 getAbsolutePosition() const;
         glm::vec2 getSize() const { return m_size; }
 
-        void setPosition(glm::vec2 position) { m_position = position; }
-        virtual void setSize(glm::vec2 size) { m_size = size; }
+        void setPosition(glm::vec2 p) { if (m_position == p) return; m_position = p; markDirty(); }
+        virtual void setSize(glm::vec2 s) { if (m_size == s) return; m_size = s; markDirty(); }
 
         glm::vec2 getPosition() const { return m_position; }
 
         glm::vec4 getColor() const { return m_color; }
-        void setColor(glm::vec4 color) { m_color = color; }
+        void setColor(glm::vec4 c) { if (m_color == c) return; m_color = c; markDirty(); }
 
         bool isVisible() const { return m_visible; }
-        void setVisible(bool visible) { m_visible = visible; }
+        void setVisible(bool v) { if (m_visible == v) return; m_visible = v; markDirty(); }
 
         bool drawsBackground() const { return m_drawsBackground; }
-        void setDrawsBackground(bool draw) { m_drawsBackground = draw; }
+        void setDrawsBackground(bool d) { if (m_drawsBackground == d) return; m_drawsBackground = d; markDirty(); }
 
         const std::vector<std::shared_ptr<UIElement>>& getChildren() const { return m_children; }
 
@@ -54,7 +55,12 @@ namespace scribe {
         bool isOverlay() const { return m_overlay; }
         void setOverlay(bool o) { m_overlay = o; }
         float getCornerRadius() const { return m_cornerRadius; }
-        void setCornerRadius(float r) { m_cornerRadius = r; }
+        void setCornerRadius(float r) { if (m_cornerRadius == r) return; m_cornerRadius = r; markDirty(); }
+
+        virtual void draw(DrawList& dl);
+
+        bool clipsChildren() const { return m_clipChildren; }
+        void setClipChildren(bool c) { if (m_clipChildren == c) return; m_clipChildren = c; markDirty(); }
 
     protected:
         std::string m_name;
@@ -68,6 +74,8 @@ namespace scribe {
         std::weak_ptr<UIElement> m_parent;
         std::vector<std::shared_ptr<UIElement>> m_children;
         float m_cornerRadius{0.0f}; bool m_overlay{false}; std::function<void()> m_onDirty;
+
+        bool m_clipChildren{false};
     };
 
 }
