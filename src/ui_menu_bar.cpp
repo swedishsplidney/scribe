@@ -2,6 +2,9 @@
 #include "scribe/ui_manager.hpp"
 #include <iostream>
 
+#include "scribe/ui_draw.hpp"
+#include "scribe/ui_theme.hpp"
+
 namespace scribe {
 
     UIMenuBar::UIMenuBar(const std::string& name, glm::vec2 position, glm::vec2 size)
@@ -101,21 +104,10 @@ namespace scribe {
             float dropdownY = absPos.y + m_size.y;
             float dropdownWidth = 180.0f;
             float dropdownHeight = m_menus[m_activeMenuIndex].items.size() * 25.0f;
-
-            uint16_t baseIndex = static_cast<UIIndex>(vertices.size());
             glm::vec4 popupColor(0.016f, 0.018f, 0.023f, 0.95f);
 
-            vertices.push_back(UIVertex{.pos = glm::vec2(dropdownX, dropdownY), .color = popupColor, .uv = glm::vec2(-1.0f)});
-            vertices.push_back(UIVertex{.pos = glm::vec2(dropdownX + dropdownWidth, dropdownY), .color = popupColor, .uv = glm::vec2(-1.0f)});
-            vertices.push_back(UIVertex{.pos = glm::vec2(dropdownX + dropdownWidth, dropdownY + dropdownHeight), .color = popupColor, .uv = glm::vec2(-1.0f)});
-            vertices.push_back(UIVertex{.pos = glm::vec2(dropdownX, dropdownY + dropdownHeight), .color = popupColor, .uv = glm::vec2(-1.0f)});
-
-            indices.push_back(baseIndex + 0);
-            indices.push_back(baseIndex + 1);
-            indices.push_back(baseIndex + 2);
-            indices.push_back(baseIndex + 0);
-            indices.push_back(baseIndex + 2);
-            indices.push_back(baseIndex + 3);
+            pushQuad(vertices, indices, glm::vec2(dropdownX, dropdownY),
+                glm::vec2(dropdownWidth, dropdownHeight), popupColor);
 
             if (m_fontLoader) {
                 const auto& items = m_menus[m_activeMenuIndex].items;

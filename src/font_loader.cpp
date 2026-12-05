@@ -2,6 +2,9 @@
 #include <fstream>
 #include <iostream>
 
+#include "scribe/ui_draw.hpp"
+#include "scribe/ui_theme.hpp"
+
 namespace scribe {
 
     bool FontLoader::loadFont(const std::string& fontPath, float pixelHeight, int atlasWidth, int atlasHeight) {
@@ -77,12 +80,17 @@ namespace scribe {
 
             x = cx;
 
-            uint16_t baseIndex = static_cast<UIIndex>(outVertices.size());
+            uint32_t baseIndex = static_cast<UIIndex>(outVertices.size());
 
-            outVertices.push_back(UIVertex{.pos = {q.x0, q.y0}, .color = color, .uv = {q.s0, q.t0}});
-            outVertices.push_back(UIVertex{.pos = {q.x1, q.y0}, .color = color, .uv = {q.s1, q.t0}});
-            outVertices.push_back(UIVertex{.pos = {q.x1, q.y1}, .color = color, .uv = {q.s1, q.t1}});
-            outVertices.push_back(UIVertex{.pos = {q.x0, q.y1}, .color = color, .uv = {q.s0, q.t1}});
+            const glm::vec4 glyphShape{0.0f, 0.0f, 0.0f, static_cast<float>(PrimKind::Glyph)};
+            auto g = [&](float x, float y, float s, float t) {
+                return UIVertex{.pos = {x, y}, .uv = {s, t}, .local = {0.0f, 0.0f},
+                                .color = color, .shape = glyphShape};
+            };
+            outVertices.push_back(g(q.x0, q.y0, q.s0, q.t0));
+            outVertices.push_back(g(q.x1, q.y0, q.s1, q.t0));
+            outVertices.push_back(g(q.x1, q.y1, q.s1, q.t1));
+            outVertices.push_back(g(q.x0, q.y1, q.s0, q.t1));
 
             outIndices.push_back(baseIndex + 0);
             outIndices.push_back(baseIndex + 1);

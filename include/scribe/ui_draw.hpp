@@ -12,18 +12,22 @@ namespace scribe {
                                const glm::vec4& cTL, const glm::vec4& cTR,
                                const glm::vec4& cBR, const glm::vec4& cBL,
                                float radius = 0.0f) {
-        (void)radius;
-
         const UIIndex base = static_cast<UIIndex>(v.size());
-        const glm::vec2 untextured(-1.0f);
+        const glm::vec2 half = size * 0.5f;
+        const PrimKind kind = radius > 0.0f ? PrimKind::RoundRect : PrimKind::Solid;
+        const glm::vec4 shape{half.x, half.y, radius, static_cast<float>(kind)};
 
-        v.push_back(UIVertex{.pos = pos,                              .color = cTL, .uv = untextured});
-        v.push_back(UIVertex{.pos = pos + glm::vec2(size.x, 0.0f),    .color = cTR, .uv = untextured});
-        v.push_back(UIVertex{.pos = pos + size,                       .color = cBR, .uv = untextured});
-        v.push_back(UIVertex{.pos = pos + glm::vec2(0.0f, size.y),    .color = cBL, .uv = untextured});
+        auto vert = [&](glm::vec2 corner, const glm::vec4& c) {
+            return UIVertex{.pos = pos + corner, .uv = {0.0f, 0.0f},
+                            .local = corner - half, .color = c, .shape = shape};
+        };
 
-        idx.push_back(base + 0); idx.push_back(base + 1); idx.push_back(base + 2);
-        idx.push_back(base + 0); idx.push_back(base + 2); idx.push_back(base + 3);
+        v.push_back(vert({0.0f,   0.0f},   cTL));
+        v.push_back(vert({size.x, 0.0f},   cTR));
+        v.push_back(vert({size.x, size.y}, cBR));
+        v.push_back(vert({0.0f,   size.y}, cBL));
+
+        idx.insert(idx.end(), {base, base + 1, base + 2, base, base + 2, base + 3});
     }
 
     inline void pushQuad(std::vector<UIVertex>& v, std::vector<UIIndex>& idx,

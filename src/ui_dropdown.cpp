@@ -1,6 +1,9 @@
 #include "scribe/ui_dropdown.hpp"
 #include <iostream>
 
+#include "scribe/ui_draw.hpp"
+#include "scribe/ui_theme.hpp"
+
 namespace scribe {
 
     UIDropdown::UIDropdown(const std::string& name, glm::vec2 position, glm::vec2 size, const std::string& title, bool defualtExpanded)
@@ -78,16 +81,9 @@ namespace scribe {
         if (!m_visible) return;
 
         glm::vec2 absPos = getAbsolutePosition();
-        uint16_t headerIdx = static_cast<UIIndex>(vertices.size());
-
         glm::vec4 headerColor(0.016f, 0.018f, 0.023f, 1.0f);
 
-        vertices.push_back(UIVertex{.pos = absPos, .color = headerColor, .uv = glm::vec2(-1.0f)});
-        vertices.push_back(UIVertex{.pos = glm::vec2(absPos.x + m_size.x, absPos.y), .color = headerColor, .uv = glm::vec2(-1.0f)});
-        vertices.push_back(UIVertex{.pos = glm::vec2(absPos.x + m_size.x, absPos.y + m_headerHeight), .color = headerColor, .uv = glm::vec2(-1.0f)});
-        vertices.push_back(UIVertex{.pos = glm::vec2(absPos.x, absPos.y + m_headerHeight), .color = headerColor, .uv = glm::vec2(-1.0f)});
-        indices.push_back(headerIdx + 0); indices.push_back(headerIdx + 1); indices.push_back(headerIdx + 2);
-        indices.push_back(headerIdx + 0); indices.push_back(headerIdx + 2); indices.push_back(headerIdx + 3);
+        pushQuad(vertices, indices, absPos, glm::vec2(m_size.x, m_headerHeight), theme::header);
 
         if (m_fontLoader) {
             std::string indicator = m_isExpanded ? "v  " : ">  ";

@@ -7,6 +7,9 @@
 #include <sstream>
 #include <cmath>
 
+#include "scribe/ui_draw.hpp"
+#include "scribe/ui_theme.hpp"
+
 namespace scribe {
 
     UIColorPicker::UIColorPicker(const std::string& name, glm::vec2 position, glm::vec2 size)
@@ -289,29 +292,15 @@ namespace scribe {
         if (!m_visible) return;
 
         glm::vec2 absPos = getAbsolutePosition();
-        uint16_t idx = static_cast<UIIndex>(vertices.size());
 
-        vertices.push_back(UIVertex{.pos = absPos, .color = m_color, .uv = glm::vec2(-1.0f)});
-        vertices.push_back(UIVertex{.pos = glm::vec2(absPos.x + m_size.x, absPos.y), .color = m_color, .uv = glm::vec2(-1.0f)});
-        vertices.push_back(UIVertex{.pos = glm::vec2(absPos.x + m_size.x, absPos.y + m_size.y), .color = m_color, .uv = glm::vec2(-1.0f)});
-        vertices.push_back(UIVertex{.pos = glm::vec2(absPos.x, absPos.y + m_size.y), .color = m_color, .uv = glm::vec2(-1.0f)});
-
-        indices.push_back(idx + 0); indices.push_back(idx + 1); indices.push_back(idx + 2);
-        indices.push_back(idx + 0); indices.push_back(idx + 2); indices.push_back(idx + 3);
+        pushQuad(vertices, indices, absPos, m_size, m_color);
 
         if (m_isOpen) {
             float popupHeight = 260.0f;
             glm::vec2 popupPos(absPos.x, absPos.y + m_size.y + 4.0f);
             glm::vec4 popupBgColor(0.06f, 0.07f, 0.10f, 1.0f);
 
-            uint16_t popIdx = static_cast<UIIndex>(vertices.size());
-            vertices.push_back(UIVertex{.pos = popupPos, .color = popupBgColor, .uv = glm::vec2(-1.0f)});
-            vertices.push_back(UIVertex{.pos = glm::vec2(popupPos.x + m_size.x, popupPos.y), .color = popupBgColor, .uv = glm::vec2(-1.0f)});
-            vertices.push_back(UIVertex{.pos = glm::vec2(popupPos.x + m_size.x, popupPos.y + popupHeight), .color = popupBgColor, .uv = glm::vec2(-1.0f)});
-            vertices.push_back(UIVertex{.pos = glm::vec2(popupPos.x, popupPos.y + popupHeight), .color = popupBgColor, .uv = glm::vec2(-1.0f)});
-
-            indices.push_back(popIdx + 0); indices.push_back(popIdx + 1); indices.push_back(popIdx + 2);
-            indices.push_back(popIdx + 0); indices.push_back(popIdx + 2); indices.push_back(popIdx + 3);
+            pushQuad(vertices, indices, popupPos, glm::vec2(m_size.x, popupHeight), popupBgColor);
 
             // color box
             float svWidth = m_size.x - 32.0f;
@@ -324,14 +313,7 @@ namespace scribe {
             glm::vec4 cBL(0.0f, 0.0f, 0.0f, 1.0f);
             glm::vec4 cBR(0.0f, 0.0f, 0.0f, 1.0f);
 
-            uint16_t svIdx = static_cast<UIIndex>(vertices.size());
-            vertices.push_back(UIVertex{.pos = svPos, .color = cTL, .uv = glm::vec2(-1.0f)});
-            vertices.push_back(UIVertex{.pos = glm::vec2(svPos.x + svWidth, svPos.y), .color = cTR, .uv = glm::vec2(-1.0f)});
-            vertices.push_back(UIVertex{.pos = glm::vec2(svPos.x + svWidth, svPos.y + svHeight), .color = cBR, .uv = glm::vec2(-1.0f)});
-            vertices.push_back(UIVertex{.pos = glm::vec2(svPos.x, svPos.y + svHeight), .color = cBL, .uv = glm::vec2(-1.0f)});
-
-            indices.push_back(svIdx + 0); indices.push_back(svIdx + 1); indices.push_back(svIdx + 2);
-            indices.push_back(svIdx + 0); indices.push_back(svIdx + 2); indices.push_back(svIdx + 3);
+            pushQuadColors(vertices, indices, svPos, glm::vec2(svWidth, svHeight), cTL, cTR, cBR, cBL);
 
             // hue bar
             glm::vec2 huePos(popupPos.x + svWidth + 16.0f, popupPos.y + 8.0f);
@@ -351,14 +333,8 @@ namespace scribe {
                 float y1 = huePos.y + (s * stepHeight);
                 float y2 = y1 + stepHeight;
 
-                uint16_t hIdx = static_cast<UIIndex>(vertices.size());
-                vertices.push_back(UIVertex{.pos = glm::vec2(huePos.x, y1), .color = colTop, .uv = glm::vec2(-1.0f)});
-                vertices.push_back(UIVertex{.pos = glm::vec2(huePos.x + hueWidth, y1), .color = colTop, .uv = glm::vec2(-1.0f)});
-                vertices.push_back(UIVertex{.pos = glm::vec2(huePos.x + hueWidth, y2), .color = colBot, .uv = glm::vec2(-1.0f)});
-                vertices.push_back(UIVertex{.pos = glm::vec2(huePos.x, y2), .color = colBot, .uv = glm::vec2(-1.0f)});
-
-                indices.push_back(hIdx + 0); indices.push_back(hIdx + 1); indices.push_back(hIdx + 2);
-                indices.push_back(hIdx + 0); indices.push_back(hIdx + 2); indices.push_back(hIdx + 3);
+                pushQuadColors(vertices, indices, glm::vec2(huePos.x, y1), glm::vec2(hueWidth, y2 - y1),
+                    colTop, colTop, colBot, colBot);
             }
 
             if (m_fontLoader) {
