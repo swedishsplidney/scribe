@@ -71,6 +71,13 @@ namespace scribe {
         void setInputState(UIInputState* s) { m_inputState = s; }
         UIInputState* inputState() const;
 
+        // focus
+        bool hasFocus() const;
+        void requestFocus();
+        void releaseFocus();
+        virtual void onFocusGained() {}
+        virtual void onFocusLost() {}
+
     protected:
         std::string m_name;
         glm::vec2 m_position;

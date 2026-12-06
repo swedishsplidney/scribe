@@ -330,6 +330,13 @@ int main(int argc, char** argv) {
     input->setOnValueChanged([](float v) { std::printf("[demo] value = %.3f\n", v); });
     panel->addChild(input);
 
+    auto nameBox = std::make_shared<scribe::UIInputBox>("Name", glm::vec2(180, 74), glm::vec2(160, 26),
+                                                    std::string("flint studio"));
+    nameBox->setCornerRadius(5.0f);
+    nameBox->setFontLoader(font);
+    nameBox->setOnTextChanged([](const std::string& s) { std::printf("[demo] name = %s\n", s.c_str()); });
+    panel->addChild(nameBox);
+
     auto pill = std::make_shared<scribe::UIElement>("Pill", glm::vec2(20, 120), glm::vec2(320, 24));
     pill->setDrawsBackground(true);
     pill->setColor(scribe::theme::selection);

@@ -1,4 +1,5 @@
 #include "scribe/ui_manager.hpp"
+#include <SDL3/SDL.h>
 #include <functional>
 #include <iostream>
 
@@ -6,6 +7,7 @@ namespace scribe {
 
     namespace {
 
+        // overlays drawn last
         void collectOverlays(UIElement* e, std::vector<UIElement*>& out) {
             if (!e || !e->isVisible()) return;
             if (e->isOverlay()) { out.push_back(e); return; }
@@ -32,7 +34,20 @@ namespace scribe {
 
     }
 
-    UIManager::UIManager() = default;
+    UIManager::UIManager() {
+        m_input.setFocus = [this](UIElement* e) { setFocus(e); };
+    }
+
+    void UIManager::setFocus(UIElement* e) {
+        if (e == m_input.focused) return;
+
+        UIElement* old = m_input.focused;
+        m_input.focused = e;
+
+        if (old) old->onFocusLost();
+        if (e)   e->onFocusGained();
+        markDirty();
+    }
 
     void UIManager::init(float screenWidth, float screenHeight) {
         m_screenSize = glm::vec2(screenWidth, screenHeight);
@@ -100,10 +115,21 @@ namespace scribe {
             case SDL_EVENT_MOUSE_BUTTON_DOWN:
                 m_input.mouse = glm::vec2(event.button.x, event.button.y);
                 updateHover();
-                if (event.button.button == SDL_BUTTON_LEFT && m_input.hovered != m_input.captured) {
-                    m_input.captured = m_input.hovered;
-                    markDirty();
+                if (!m_input.window) m_input.window = SDL_GetWindowFromID(event.button.windowID);
+
+                if (event.button.button == SDL_BUTTON_LEFT) {
+                    // focus breaking
+                    if (m_input.focused && m_input.hovered != m_input.focused) setFocus(nullptr);
+
+                    if (m_input.hovered != m_input.captured) {
+                        m_input.captured = m_input.hovered;
+                        markDirty();
+                    }
                 }
+                break;
+
+            case SDL_EVENT_WINDOW_FOCUS_LOST:
+                setFocus(nullptr);
                 break;
 
             case SDL_EVENT_MOUSE_BUTTON_UP:
@@ -140,6 +166,7 @@ namespace scribe {
 
         m_input.hovered = nullptr;
         m_input.captured = nullptr;
+        m_input.focused = nullptr;
         markDirty();
     }
 
@@ -148,7 +175,7 @@ namespace scribe {
 
         m_drawList.clear(Rect{glm::vec2(0.0f), m_screenSize});
 
-        // overlays
+        // overlays are on topp
         std::vector<std::shared_ptr<UIElement>> overlays;
 
         std::function<void(const std::shared_ptr<UIElement>&)> draw =

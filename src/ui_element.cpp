@@ -46,4 +46,16 @@ namespace scribe {
     bool UIElement::isHovered() const  { auto* s = inputState(); return s && s->hovered == this; }
     bool UIElement::isCaptured() const { auto* s = inputState(); return s && s->captured == this; }
 
+    bool UIElement::hasFocus() const { auto* s = inputState(); return s && s->focused == this; }
+
+    void UIElement::requestFocus() {
+        auto* s = inputState();
+        if (s && s->setFocus) s->setFocus(this);
+    }
+
+    void UIElement::releaseFocus() {
+        auto* s = inputState();
+        if (s && s->focused == this && s->setFocus) s->setFocus(nullptr);
+    }
+
 }

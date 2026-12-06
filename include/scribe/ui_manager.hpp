@@ -61,6 +61,9 @@ namespace scribe {
         UIElement* hitTest(glm::vec2 p) const;
         const UIInputState& getInputState() const { return m_input; }
 
+        void setFocus(UIElement* e);
+        UIElement* getFocused() const { return m_input.focused; }
+
     private:
         std::shared_ptr<UIElement> m_rootElement;
         glm::vec2 m_screenSize{0.0f, 0.0f};
